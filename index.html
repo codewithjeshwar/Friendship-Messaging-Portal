@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Secure Anonymous Friendship Messaging Portal — End-to-end encrypted, location-verified private communication." />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>SecureLink — Anonymous Friendship Portal</title>
+
+  <!-- Preconnect for fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Favicon inline SVG -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%238b5cf6'/><path d='M16 8a4 4 0 100 8 4 4 0 000-8zm0 10c-4.4 0-8 1.8-8 4v2h16v-2c0-2.2-3.6-4-8-4z' fill='white'/></svg>" />
+</head>
+<body>
+
+<!-- ── Ambient Background Elements ── -->
+<canvas id="particle-canvas"></canvas>
+<div class="bg-gradient-overlay"></div>
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+<div class="glow-orb glow-orb-3"></div>
+<div class="scanline"></div>
+
+<!-- ╔══════════════════════════════════════════╗
+     ║         ACCESS GATE SCREEN               ║
+     ╚══════════════════════════════════════════╝ -->
+<section id="access-gate" role="main" aria-label="Access Gate">
+
+  <!-- Animated rings -->
+  <div class="bg-ring"></div>
+  <div class="bg-ring"></div>
+  <div class="bg-ring"></div>
+
+  <div class="gate-container">
+
+    <!-- Logo -->
+    <div class="gate-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 1L3 5v6c0 5.25 3.75 10.15 9 11.35C17.25 21.15 21 16.25 21 11V5l-9-4z"/>
+      </svg>
+    </div>
+
+    <h1 class="gate-title">SecureLink Portal</h1>
+    <p class="gate-subtitle">End-to-end encrypted · Location-verified · Anonymous</p>
+
+    <!-- Encryption badges -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:2rem;flex-wrap:wrap;">
+      <span class="enc-badge">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        RSA-OAEP
+      </span>
+      <span class="enc-badge">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        AES-256-GCM
+      </span>
+      <span class="enc-badge">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Zero Backend
+      </span>
+    </div>
+
+    <!-- Access Form -->
+    <form class="gate-form" id="gate-form" novalidate>
+      <div class="neon-input-wrap">
+        <input
+          id="code-input"
+          class="neon-input"
+          type="text"
+          placeholder="ENTER SECRET ACCESS CODE"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="32"
+          required
+        />
+        <div class="error-msg" id="gate-error" role="alert">
+          <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span></span>
+        </div>
+      </div>
+
+      <button id="gate-submit-btn" type="submit" class="btn-neon btn-neon-primary" aria-label="Validate access code">
+        <span class="btn-spinner"></span>
+        <span class="btn-label">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:6px;">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          Validate Access Code
+        </span>
+      </button>
+    </form>
+
+    <!-- Footer Note -->
+    <p style="margin-top:2rem;font-size:0.72rem;color:rgba(226,232,240,0.25);line-height:1.7;">
+      Codes rotate every hour · Location verification required after authentication
+    </p>
+
+  </div>
+</section>
+
+<!-- ╔══════════════════════════════════════════╗
+     ║         LOCATION MODAL OVERLAY           ║
+     ╚══════════════════════════════════════════╝ -->
+<div id="location-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="loc-modal-title">
+  <div class="location-modal glass-card-deep">
+
+    <!-- Pulse icon -->
+    <div class="location-icon-wrap" aria-hidden="true">
+      <svg viewBox="0 0 24 24" stroke-width="1.8">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+    </div>
+
+    <h2 class="location-modal-title" id="loc-modal-title">Location Required</h2>
+    <p class="location-modal-desc">
+      For your security and our integrity, this portal requires real-time location access before you can send any message.<br/><br/>
+      <strong style="color:rgba(226,232,240,0.8);">Your location is end-to-end encrypted</strong> and stored only as part of your message metadata.
+    </p>
+
+    <!-- Loading state (shown during geolocation request) -->
+    <div class="location-loading" id="location-loading">
+      <div class="location-spinner"></div>
+      <p>Acquiring your location…</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="location-modal-actions" id="location-actions">
+      <button id="location-allow-btn" class="btn-neon btn-neon-cyan" onclick="requestLocation()" aria-label="Allow location access">
+        <span class="btn-spinner"></span>
+        <span class="btn-label">
+          <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:5px;">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+          Allow Location
+        </span>
+      </button>
+
+      <button id="location-deny-btn" class="btn-neon btn-neon-ghost" onclick="denyLocation()" aria-label="Deny access — will block entry">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:4px;">
+          <circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+        </svg>
+        Deny (Blocks Access)
+      </button>
+    </div>
+
+    <p style="margin-top:1.2rem;font-size:0.7rem;color:rgba(226,232,240,0.25);">
+      ⚠️ Denying location access will permanently block you from this session.
+    </p>
+
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════╗
+     ║         ACCESS DENIED SCREEN             ║
+     ╚══════════════════════════════════════════╝ -->
+<section id="denied-screen" role="alert" aria-labelledby="denied-title">
+  <div class="denied-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+    </svg>
+  </div>
+
+  <h2 class="denied-title" id="denied-title">ACCESS DENIED</h2>
+  <p class="denied-subtitle" id="denied-reason-text">
+    Location access is required for all portal sessions.
+  </p>
+  <div class="denied-code">ERR::LOCATION_REQUIRED · SESSION_BLOCKED</div>
+
+  <p style="font-size:0.78rem;color:rgba(226,232,240,0.3);margin-top:1rem;">
+    Close this browser tab and try again, then allow location when prompted.
+  </p>
+</section>
+
+<!-- ╔══════════════════════════════════════════╗
+     ║              MAIN APP                    ║
+     ╚══════════════════════════════════════════╝ -->
+<main id="app" role="main" aria-label="Secure Messaging Portal">
+
+  <!-- ── App Header ── -->
+  <header class="app-header glass-card">
+    <div class="header-brand">
+      <div class="header-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 1L3 5v6c0 5.25 3.75 10.15 9 11.35C17.25 21.15 21 16.25 21 11V5l-9-4z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-title">SecureLink</div>
+        <div class="header-subtitle">Anonymous Friendship Portal</div>
+      </div>
+    </div>
+
+    <div class="header-meta">
+      <div class="session-info">
+        <div class="dot"></div>
+        <span>Authenticated Session</span>
+      </div>
+      <span class="status-badge success">
+        <span class="status-dot"></span>
+        Location Verified
+      </span>
+      <span class="enc-badge">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        E2E Encrypted
+      </span>
+    </div>
+  </header>
+
+  <!-- ── Grid ── -->
+  <div class="app-grid" style="margin-top:1.5rem;">
+
+    <!-- ╠═══════════════════════════════════════╣
+         ║   COMPOSE MESSAGE CARD                ║
+         ╠═══════════════════════════════════════╣ -->
+    <div class="section-card glass-card" style="grid-column:1/-1;">
+
+      <div class="card-header">
+        <div class="card-icon purple" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Compose Encrypted Message</div>
+          <div class="card-desc">Your message is encrypted with AES-256-GCM before leaving your device</div>
+        </div>
+        <div style="margin-left:auto;">
+          <span class="enc-badge">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            AES-GCM + RSA-OAEP
+          </span>
+        </div>
+      </div>
+
+      <!-- Location verified strip -->
+      <div class="location-strip" id="location-verified-strip">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>Location verified — </span>
+        <span id="loc-strip-lat" style="font-family:monospace;font-size:0.75rem;color:rgba(226,232,240,0.4);">—</span>
+        &nbsp;·&nbsp;
+        <a id="loc-strip-link" href="#" target="_blank" rel="noopener noreferrer">📍 View on Maps</a>
+      </div>
+
+      <form id="message-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="message-textarea">Your Message</label>
+          <textarea
+            id="message-textarea"
+            class="neon-textarea"
+            placeholder="Type your message here… It will be encrypted before sending."
+            maxlength="5000"
+            aria-label="Message content"
+            required
+          ></textarea>
+          <div class="char-counter" id="char-counter" aria-live="polite">0 / 5000</div>
+        </div>
+
+        <!-- Encryption Status -->
+        <div class="enc-status-bar" id="enc-status-bar">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span id="enc-status-text">Processing…</span>
+        </div>
+
+        <button id="send-btn" type="submit" class="btn-neon btn-neon-primary mt-4" style="width:100%;" aria-label="Encrypt and send message">
+          <span class="btn-spinner"></span>
+          <span class="btn-label">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:6px;">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+            Encrypt &amp; Send Message
+          </span>
+        </button>
+      </form>
+
+    </div>
+
+    <!-- ╠═══════════════════════════════════════╣
+         ║      FILE UPLOAD CARD                 ║
+         ╠═══════════════════════════════════════╣ -->
+    <div class="section-card glass-card accent-cyan">
+
+      <div class="card-header">
+        <div class="card-icon cyan" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Encrypted File Attachment</div>
+          <div class="card-desc">File is AES-encrypted before upload to Google Drive</div>
+        </div>
+      </div>
+
+      <!-- Drop zone -->
+      <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Drop file here or click to select">
+        <input type="file" id="file-input" aria-label="Select file to attach" />
+        <div class="drop-zone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" stroke-width="1.8">
+            <polyline points="16 16 12 12 8 16"/>
+            <line x1="12" y1="12" x2="12" y2="21"/>
+            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+          </svg>
+        </div>
+        <div class="drop-zone-title">Drag &amp; Drop file here</div>
+        <div class="drop-zone-sub">or click to browse · Max 50 MB · Encrypted before upload</div>
+      </div>
+
+      <!-- File info strip -->
+      <div class="file-info-strip" id="file-info-strip">
+        <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2">
+          <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+          <polyline points="13 2 13 9 20 9"/>
+        </svg>
+        <span class="file-info-name" id="file-name">filename.ext</span>
+        <span class="file-info-size" id="file-size">0 KB</span>
+        <button class="copy-btn" id="file-remove-btn" title="Remove file" aria-label="Remove selected file">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Upload progress -->
+      <div class="progress-container" id="progress-container">
+        <div class="progress-header">
+          <span id="progress-label">Uploading…</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Encryption info note -->
+      <div style="margin-top:1rem;padding:0.8rem;background:rgba(6,182,212,0.06);border:1px solid rgba(6,182,212,0.15);border-radius:var(--radius-sm);">
+        <p style="font-size:0.75rem;color:rgba(226,232,240,0.5);line-height:1.6;margin:0;">
+          <strong style="color:var(--clr-cyan);">🔐 How file encryption works:</strong><br/>
+          A unique AES-256-GCM key is generated per file. The file is encrypted locally, then uploaded as an opaque blob. The AES key itself is encrypted with your RSA public key — only the private key holder can decrypt.
+        </p>
+      </div>
+
+    </div>
+
+    <!-- ╠═══════════════════════════════════════╣
+         ║         REPLY VIEWER CARD             ║
+         ╠═══════════════════════════════════════╣ -->
+    <div class="section-card glass-card accent-pink">
+
+      <div class="card-header">
+        <div class="card-icon pink" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <polyline points="9 17 4 12 9 7"/>
+            <path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Check Reply</div>
+          <div class="card-desc">Fetch encrypted reply for your access code</div>
+        </div>
+      </div>
+
+      <button id="check-reply-btn" class="btn-neon btn-neon-pink w-full" aria-label="Check for reply">
+        <span class="btn-spinner"></span>
+        <span class="btn-label">
+          <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:5px;">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          Fetch Reply
+        </span>
+      </button>
+
+      <div class="neon-divider mt-4"></div>
+
+      <!-- No reply state -->
+      <div class="no-reply-state" id="no-reply-state">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        No reply yet. Click "Fetch Reply" to check.
+      </div>
+
+      <!-- Reply panel (shown when reply exists) -->
+      <div class="reply-panel" id="reply-panel">
+
+        <!-- Encrypted Reply Text -->
+        <div class="reply-field">
+          <div class="reply-field-label">Encrypted Reply (AES-GCM Ciphertext)</div>
+          <div class="reply-field-value">
+            <div class="reply-field-text" id="reply-enc-text">—</div>
+            <button class="copy-btn" onclick="copyToClipboard('reply-enc-text', this)" title="Copy" aria-label="Copy encrypted reply">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Message IV -->
+        <div class="reply-field">
+          <div class="reply-field-label">IV (Initialization Vector)</div>
+          <div class="reply-field-value">
+            <div class="reply-field-text" id="reply-iv-text">—</div>
+            <button class="copy-btn" onclick="copyToClipboard('reply-iv-text', this)" title="Copy IV" aria-label="Copy IV">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Encrypted File Key -->
+        <div class="reply-field">
+          <div class="reply-field-label">Encrypted File Key (RSA-OAEP)</div>
+          <div class="reply-field-value">
+            <div class="reply-field-text" id="reply-enc-key-text">—</div>
+            <button class="copy-btn" onclick="copyToClipboard('reply-enc-key-text', this)" title="Copy key" aria-label="Copy encrypted file key">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- File URL -->
+        <div class="reply-field">
+          <div class="reply-field-label">Encrypted File Download URL</div>
+          <div class="reply-field-value">
+            <div class="reply-field-text" id="reply-file-url">—</div>
+            <button class="copy-btn" onclick="copyToClipboard('reply-file-url', this)" title="Copy URL" aria-label="Copy file URL">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- File IV -->
+        <div class="reply-field">
+          <div class="reply-field-label">File IV</div>
+          <div class="reply-field-value">
+            <div class="reply-field-text" id="reply-file-iv">—</div>
+            <button class="copy-btn" onclick="copyToClipboard('reply-file-iv', this)" title="Copy File IV" aria-label="Copy file IV">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Timestamp -->
+        <div class="reply-field">
+          <div class="reply-field-label">Timestamp</div>
+          <div class="reply-field-value">
+            <div class="reply-field-text" id="reply-timestamp">—</div>
+          </div>
+        </div>
+
+        <!-- Download button -->
+        <div style="margin-top:0.5rem;">
+          <a id="reply-file-link" href="#" target="_blank" rel="noopener noreferrer"
+             class="btn-neon btn-neon-ghost w-full" style="display:none;text-decoration:none;text-align:center;">
+            ⬇ Download Encrypted File
+          </a>
+        </div>
+
+        <!-- Note about decryption -->
+        <div style="margin-top:1rem;padding:0.75rem;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.2);border-radius:var(--radius-sm);">
+          <p style="font-size:0.72rem;color:rgba(226,232,240,0.45);margin:0;line-height:1.6;">
+            <strong style="color:var(--clr-purple-l);">ℹ️ Admin decryption:</strong> The encrypted data above requires your <em>RSA private key</em> (never stored online). Use the offline decryption script in <code style="background:rgba(255,255,255,0.07);padding:1px 4px;border-radius:3px;font-size:0.68rem;">README.md</code> to read this reply.
+          </p>
+        </div>
+
+      </div><!-- /.reply-panel -->
+
+    </div>
+
+    <!-- ╠═══════════════════════════════════════╣
+         ║       SECURITY INFO CARD              ║
+         ╠═══════════════════════════════════════╣ -->
+    <div class="section-card glass-card accent-green" style="grid-column:1/-1;">
+
+      <div class="card-header">
+        <div class="card-icon green" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Security &amp; Privacy Information</div>
+          <div class="card-desc">How your data is protected in this session</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+
+        <div style="padding:1rem;background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.15);border-radius:var(--radius-sm);">
+          <div style="font-size:0.8rem;font-weight:600;color:var(--clr-green);margin-bottom:0.4rem;">🔐 Message Encryption</div>
+          <div style="font-size:0.73rem;color:rgba(226,232,240,0.5);line-height:1.6;">
+            AES-256-GCM · Unique IV per message · AES key wrapped with RSA-OAEP 2048-bit public key
+          </div>
+        </div>
+
+        <div style="padding:1rem;background:rgba(6,182,212,0.05);border:1px solid rgba(6,182,212,0.15);border-radius:var(--radius-sm);">
+          <div style="font-size:0.8rem;font-weight:600;color:var(--clr-cyan);margin-bottom:0.4rem;">📁 File Encryption</div>
+          <div style="font-size:0.73rem;color:rgba(226,232,240,0.5);line-height:1.6;">
+            File read as ArrayBuffer → AES-GCM encrypted → Uploaded as opaque blob → URL stored in Sheets
+          </div>
+        </div>
+
+        <div style="padding:1rem;background:rgba(139,92,246,0.05);border:1px solid rgba(139,92,246,0.15);border-radius:var(--radius-sm);">
+          <div style="font-size:0.8rem;font-weight:600;color:var(--clr-purple-l);margin-bottom:0.4rem;">🌍 Location Tracking</div>
+          <div style="font-size:0.73rem;color:rgba(226,232,240,0.5);line-height:1.6;">
+            GPS coords captured via Geolocation API · Stored as lat/lng + Google Maps link · Mandatory for all sessions
+          </div>
+        </div>
+
+        <div style="padding:1rem;background:rgba(236,72,153,0.05);border:1px solid rgba(236,72,153,0.15);border-radius:var(--radius-sm);">
+          <div style="font-size:0.8rem;font-weight:600;color:var(--clr-pink);margin-bottom:0.4rem;">🔑 Key Architecture</div>
+          <div style="font-size:0.73rem;color:rgba(226,232,240,0.5);line-height:1.6;">
+            RSA public key lives in frontend · Private key NEVER leaves admin device · Decrypt offline only
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div><!-- /.app-grid -->
+
+  <footer class="app-footer">
+    <span class="lock-icon">🔒</span>
+    SecureLink · End-to-End Encrypted · Anonymous · No Tracking
+    <span class="lock-icon">🔒</span>
+  </footer>
+
+</main>
+
+<!-- ╔══════════════════════════════════════════╗
+     ║       SUCCESS OVERLAY                    ║
+     ╚══════════════════════════════════════════╝ -->
+<div class="success-overlay" id="success-overlay" role="dialog" aria-modal="true" aria-label="Message sent successfully">
+  <div class="success-card glass-card-deep" onclick="event.stopPropagation()">
+
+    <div class="success-check" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <h2 class="success-title">Message Sent!</h2>
+    <p class="success-msg">
+      Your encrypted message has been securely delivered.<br/>
+      A notification has been sent to the admin.
+    </p>
+
+    <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.5rem;">
+      <span class="status-badge success" style="justify-content:center;">
+        <span class="status-dot"></span>
+        AES-256-GCM Encrypted
+      </span>
+      <span class="status-badge info" style="justify-content:center;">
+        <span class="status-dot"></span>
+        Location Verified &amp; Logged
+      </span>
+    </div>
+
+    <button class="btn-neon btn-neon-ghost w-full" onclick="closeSuccessOverlay()">
+      Continue Messaging
+    </button>
+
+  </div>
+</div>
+
+<!-- ── Click backdrop to close success overlay ── -->
+<script>
+  document.getElementById('success-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeSuccessOverlay();
+  });
+</script>
+
+<!-- ╔══════════════════════════════════════════╗
+     ║       TOAST CONTAINER                    ║
+     ╚══════════════════════════════════════════╝ -->
+<div id="toast-container" aria-live="polite" aria-label="Notifications"></div>
+
+<!-- ── Scripts ── -->
+<script src="script.js"></script>
+
+</body>
+</html>
