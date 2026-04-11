@@ -7,7 +7,7 @@
 
 // ── CONFIGURATION ──────────────────────────────────
 // TODO: Replace with your deployed Google Apps Script URL
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/library/d/1vHV5rfE9RdoOJptC0ha7xnqIbiBzWLZoHZFamhu8gflq6S4pCvGDhk35/2';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzp7m2yr1QokFiDrz7jk1UhHSy7sF19I5qhG-Z798GAyS5CXnPbkV59B0RZ5pxfRv2l/exec';
 
 // TODO: Replace with your generated RSA-OAEP 2048-bit public key (PEM format)
 // See README.md for key generation instructions
