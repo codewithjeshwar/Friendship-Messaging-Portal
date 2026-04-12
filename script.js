@@ -7,7 +7,7 @@
 
 // ── CONFIGURATION ──────────────────────────────────
 // TODO: Replace with your deployed Google Apps Script URL
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzp7m2yr1QokFiDrz7jk1UhHSy7sF19I5qhG-Z798GAyS5CXnPbkV59B0RZ5pxfRv2l/exec';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxNQrN6DqtUTjsg1e7-KUSeIgqTRK1TTcRF2ssP5MeyEbXIDgu2vQgCZwMjAs0l2l5_/exec';
 
 // TODO: Replace with your generated RSA-OAEP 2048-bit public key (PEM format)
 // See README.md for key generation instructions
@@ -143,7 +143,7 @@ function initGate() {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const code = codeInput.value.trim().toUpperCase();
-
+    console.log(code)
     if (!code) {
       showInputError(codeInput, errorMsg, 'Please enter your access code');
       return;
@@ -154,7 +154,7 @@ function initGate() {
 
     try {
       const res = await apiFetch({ action: 'validateCode', code });
-
+      console.log(res)
       if (res.success) {
         AppState.accessCode = code;
         codeInput.classList.add('success');

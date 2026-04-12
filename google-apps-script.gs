@@ -13,13 +13,13 @@
 
 // ── CONFIGURATION ──────────────────────────────────
 const CONFIG = {
-  SHEET_ID:        'YOUR_GOOGLE_SHEET_ID_HERE',       // TODO: Replace with your Google Sheet ID
-  DRIVE_FOLDER_ID: 'YOUR_GOOGLE_DRIVE_FOLDER_ID_HERE',// TODO: Replace with your Drive folder ID
-  NOTIFY_EMAIL:    'your-email@gmail.com',             // TODO: Replace with your notification email
+  SHEET_ID:        '1XbxPVa-w1OHcl1Uvm8QGWhOlB1f2FulCa_jUkxFAFbE',
+  DRIVE_FOLDER_ID: '12vYsSkQ6CkuEPpAJCGtcgYtSq30uePY1',
+  NOTIFY_EMAIL:    'codewithjeshwar@gmail.com',
   SHEET_NAME_CODES: 'access_codes',
   SHEET_NAME_MSGS:  'messages',
   SHEET_NAME_REPLY: 'replies',
-  SHEET_LINK:      'https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID_HERE/edit', // TODO: Replace
+  SHEET_LINK:      'https://docs.google.com/spreadsheets/d/1XbxPVa-w1OHcl1Uvm8QGWhOlB1f2FulCa_jUkxFAFbE/edit',
 };
 
 // NOTE: setCorsHeaders() is NOT needed.
@@ -390,4 +390,34 @@ function setupSheets() {
     Logger.log('Sheet ready: ' + name);
   });
   Logger.log('All sheets set up successfully!');
+}
+
+// =====================================================
+// UTILITY: Force-reset headers on all sheets
+// Run this if setupSheets() didn't create columns
+// (happens when sheets already existed but were empty)
+// =====================================================
+function resetAndSetupSheets() {
+  const ss = SpreadsheetApp.openById(CONFIG.SHEET_ID);
+  const sheetNames = ['access_codes', 'messages', 'replies'];
+
+  sheetNames.forEach(name => {
+    let sheet = ss.getSheetByName(name);
+
+    // Create sheet if it doesn't exist at all
+    if (!sheet) {
+      sheet = ss.insertSheet(name);
+      Logger.log('Created new sheet: ' + name);
+    } else {
+      // Clear existing content (preserves the sheet tab itself)
+      sheet.clearContents();
+      Logger.log('Cleared existing sheet: ' + name);
+    }
+
+    // Force-apply headers
+    initSheetHeaders(sheet, name);
+    Logger.log('Headers set on: ' + name);
+  });
+
+  Logger.log('✅ All sheets reset and set up successfully!');
 }
