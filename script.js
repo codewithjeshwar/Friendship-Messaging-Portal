@@ -433,7 +433,8 @@ async function handleSendMessage() {
       enc_file_key: encFileKey,
       file_iv: fileIv,
     };
-
+    console.log("AppState" + AppState)
+    console.log("payload" + payload)
     const res = await apiFetch(payload);
 
     if (res.success) {
